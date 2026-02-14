@@ -1,0 +1,220 @@
+Complete Flow Summary:-
+ Page load hota hai
+ Checkbox unchecked hota hai
+ Lock screen visible hota hai
+ User password type karta hai
+ Password match hone par Unlock button dikhta hai
+ Unlock pe click → checkbox checked
+ Lock screen hide ho jaata hai
+ Love page fade-in ke saath appear hota hai
+ Heart animation + neon glow start ho jata hai
+
+
+Project Structure
+
+Project me mainly 3 cheezein hoti hain:
+ Hidden checkbox (logic control ke liye)
+ Lock screen (password input page)
+ Love page (secret message page)
+
+HTML ka main skeleton kuch aisa hota hai:
+<input type="checkbox" id="unlock">
+<div class="lock">...</div>
+<div class="love">...</div>
+
+
+Hidden Checkbox ka role (#unlock)
+<input type="checkbox" id="unlock">
+
+Ye checkbox user ko dikhai nahi deta
+Ye project ka ON/OFF switch hai
+CSS isi checkbox ke checked hone ya na hone par decide karti hai:
+ Lock screen dikhana hai ya
+ Love page dikhana hai
+
+Is technique ko “CSS Checkbox Hack” kehte hain.
+
+
+Password ka logic
+<input type="text"
+       oninput="this.setAttribute('value', this.value)">
+
+User jo bhi type karta hai, wo text HTML attribute value me save ho jata hai
+Example:
+ User type karta hai → forever
+ Input internally ban jata hai → value="forever"
+
+
+ CSS password check
+ .lock input[value="forever"] ~ label{
+  display: inline-block;
+}
+
+Agar .lock ke andar koi input ho Jiska value exactly "forever" ho
+ To us input ke baad wala label (Unlock button) dikha do
+Jab tak password galat:
+ Unlock button hidden rehta hai
+
+
+Unlock Button ka kaam
+<label for="unlock">Unlock</label>
+
+Ye label directly checkbox #unlock se linked hai
+User jab Unlock pe click karta hai:
+ Hidden checkbox checked ho jata hai
+
+
+Page switch ka logic
+#unlock:checked ~ .love{
+  display: block;
+}
+#unlock:checked ~ .lock{
+  display: none;
+}
+
+Jab #unlock checkbox checked hota hai:
+ Lock screen chhup jaata hai
+ Love page dikh jaata hai
+
+~ (tilde) ka matlab
+Ye general sibling selector hai
+Matlab:
+“mere baad jo element aata hai, usko select karo”
+
+Isliye HTML me checkbox lock aur love se upar likha gaya hai.
+
+
+Glow ke liye box-shadow use kiya gaya hai:
+box-shadow:
+  0 0 10px rgba(255,77,109,0.35),
+  0 0 22px rgba(255,77,109,0.15);
+
+First shadow → tight neon glow
+Second shadow → soft outer glow
+
+animation: neonPulse 3s ease-in-out infinite;
+Glow dheere dheere badhta aur ghatta hai
+
+
+Heart Animation ka logic
+transform: rotate(-45deg);
+
+Heart 3 shapes se bana hai:
+ Ek rotated square
+ Do circular pseudo-elements (::before, ::after)
+
+Beat + glow dono saath chal rahe hain
+animation: beat 1s infinite, heartGlow 1s infinite;
+
+Isse heart:
+ Pulse karta hai
+ Glow karta ha
+
+
+Fade-in Animation
+@keyframes fade{
+  from{
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to{
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+ Love page niche se smoothly appear hota hai
+ Sudden jump nahi hota
+ Cinematic reveal effect milta hai
+
+
+
+CSS Heart Shape:
+.heart ek square div hota hai
+Isko position: relative diya jata hai taaki uske andar ke elements usi ke reference me position ho sake
+
+.heart{
+  width: 90px;
+  height: 90px;
+  background: red;
+  position: relative;
+  transform: rotate(-45deg);
+}
+
+rotate(-45deg) se square thoda ghoom jata hai jisse heart ka neeche wala pointed shape banta ha
+
+::before aur ::after kya hain
+
+::before aur ::after pseudo-elements hote hain
+Ye HTML me likhe bina extra shapes add karne ke kaam aate hain
+Ye sirf design ke liye hote hain
+
+HTML me tu sirf ek <div> likhta hai
+CSS uske aage (::before)
+aur peeche (::after)
+virtual boxes bana deta hai
+
+Example
+yeh HTML file mein
+<div class="box">Hello</div>  
+
+yeh CSS file mein
+.box::before{
+  content: "🔥 ";
+}
+.box::after{
+  content: " ❤️";
+}
+
+Output  🔥 Hello ❤️
+
+
+
+content: "" kyun likhna zaruri hai
+Agar content nahi likhenge to ::before aur ::after dikhenge hi nahi
+"" ka matlab:
+ koi text nahi
+ sirf ek empty shape chahiye
+
+Heart ke circles kaise bante hain
+Heart ke upar ke do round parts circles hote hain
+Ye circles ::before aur ::after se bante hain
+
+.heart::before,
+.heart::after{
+  content: "";
+  width: 90px;
+  height: 90px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+}
+border-radius: 50% se square circle ban jata hai
+
+
+.heart ko position: relative diya gaya hai
+isliye ::before aur ::after uske andar hi position hote hain
+
+Left circle (::before)
+.heart::before{
+  top: -45px;
+  left: 0;
+}
+Right circle (::after)
+.heart::after{
+  top: 0;
+  left: 45px;
+}
+top aur left se circles ko sahi jagah move kiya jata hai 
+Dono circles milkar heart ka upper part banate hain
+
+Final heart kaise banta hai
+ Ek rotated square → neeche ka pointed part
+ Do circles → upar ka rounded part
+ Teenon same color ke hote hain isliye ek single heart jaisa dikhta hai
+
+
+Important rule
+ absolute element hamesha nearest relative parent ke respect me move karta hai
+ content: "" ke bina pseudo-elements kaam nahi karte
+
